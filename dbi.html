@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>مقياس الاكتئاب الإكلينيكي - د. شريهان حشاد</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #4f46e5;
+            --bg-page: #f8fafc;
+            --white: #ffffff;
+            --text-dark: #1e293b;
+            --border-color: #e2e8f0;
+            --whatsapp-green: #075e54;
+        }
+
+        body {
+            font-family: 'Cairo', sans-serif;
+            background-color: var(--bg-page);
+            margin: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            direction: rtl;
+        }
+
+        .main-card {
+            background: var(--white);
+            width: 95%;
+            max-width: 700px;
+            padding: 40px;
+            border-radius: 24px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.05);
+            text-align: center;
+            position: relative;
+        }
+
+        #debugBtn {
+            position: fixed; bottom: 5px; left: 5px; opacity: 0.05;
+            font-size: 10px; border: none; background: none; cursor: pointer; z-index: 9999;
+        }
+
+        .dr-info-top { font-size: 1rem; color: #64748b; margin-bottom: 5px; font-weight: 600; }
+        h1 { font-weight: 800; color: var(--text-dark); margin: 0 0 20px 0; font-size: 1.6rem; line-height: 1.4; }
+
+        .instructions { background: #f1f5f9; padding: 15px; border-radius: 12px; font-size: 0.9rem; color: #475569; margin-bottom: 25px; line-height: 1.6; }
+
+        .input-group input {
+            width: 100%; max-width: 400px; padding: 18px; border-radius: 15px;
+            border: 2px solid var(--border-color); font-family: 'Cairo';
+            font-size: 1.2rem; text-align: center; margin-bottom: 25px; outline: none;
+        }
+
+        .primary-btn {
+            background: var(--primary); color: white; border: none; padding: 18px 45px;
+            border-radius: 15px; font-weight: bold; cursor: pointer; width: 100%; max-width: 400px; font-size: 1.2rem;
+        }
+
+        .progress-bar-container { background: #f1f5f9; height: 8px; border-radius: 10px; margin-bottom: 30px; overflow: hidden; }
+        .progress-fill { background: var(--primary); height: 100%; width: 0%; transition: 0.4s; }
+
+        .category-label { color: var(--primary); font-weight: 800; font-size: 0.9rem; margin-bottom: 10px; display: block; }
+        .question-display { font-size: 1.5rem; font-weight: 700; color: var(--text-dark); margin-bottom: 35px; min-height: 80px; line-height: 1.5; }
+
+        .options-container { display: grid; gap: 10px; }
+        .opt-button {
+            background: white; border: 2px solid var(--border-color); padding: 14px;
+            border-radius: 12px; cursor: pointer; font-family: 'Cairo'; font-size: 1.1rem; font-weight: 600; transition: 0.2s;
+        }
+        .opt-button:hover { border-color: var(--primary); background: #f5f3ff; }
+
+        .score-circle {
+            width: 100px; height: 100px; border-radius: 50%; background: var(--primary);
+            color: white; font-size: 2.5rem; font-weight: 800; display: flex;
+            align-items: center; justify-content: center; margin: 20px auto;
+        }
+
+        .severity-badge { font-size: 1.2rem; font-weight: 800; margin-bottom: 20px; padding: 0 10px; line-height: 1.6; }
+        .details-list { text-align: right; background: #f8fafc; padding: 20px; border-radius: 18px; border: 1px solid var(--border-color); margin-bottom: 25px; overflow-y: auto; max-height: 250px; }
+
+        .send-report-btn {
+            background: var(--whatsapp-green); color: white; border: none; padding: 18px;
+            border-radius: 15px; width: 100%; font-weight: 800; font-size: 1.2rem; cursor: pointer; margin-bottom: 15px;
+        }
+
+        .action-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+        .secondary-action {
+            background: #f1f5f9; border: 1px solid var(--border-color); padding: 12px;
+            border-radius: 12px; font-weight: 600; cursor: pointer; font-family: 'Cairo'; color: #475569;
+        }
+
+        @media print { .no-print { display: none !important; } .main-card { box-shadow: none; width: 100%; } }
+    </style>
+</head>
+<body>
+
+<button id="debugBtn" onclick="debugToResult()">DEBUG</button>
+
+<div class="main-card">
+    <div id="start-screen" class="no-print">
+        <div class="dr-info-top">إعداد: د. شريهان حشاد</div>
+        <h1>مقياس الاكتئاب النفسي الإكلينيكي</h1>
+        <div class="instructions">
+            خلال الـ14 يوم الماضية، اختر الدرجة التي تعبر عن حالتك بصدق.
+        </div>
+        <div class="input-group">
+            <input type="text" id="patientNameInput" placeholder="أدخل اسم الحالة...">
+        </div>
+        <button class="primary-btn" onclick="startQuiz()">بدء التقييم (30 بند)</button>
+    </div>
+
+    <div id="quiz-ui" style="display: none;" class="no-print">
+        <span id="categoryLabel" class="category-label"></span>
+        <div style="display: flex; justify-content: space-between; margin-bottom: 10px;">
+            <span id="progressText" style="color: #64748b; font-size: 0.8rem;"></span>
+        </div>
+        <div class="progress-bar-container"><div id="progressFill" class="progress-fill"></div></div>
+        <div id="qText" class="question-display"></div>
+        <div class="options-container">
+            <button class="opt-button" onclick="handleAnswer(0)">0 - لا أبدًا</button>
+            <button class="opt-button" onclick="handleAnswer(1)">1 - أحيانًا</button>
+            <button class="opt-button" onclick="handleAnswer(2)">2 - كثيرًا</button>
+            <button class="opt-button" onclick="handleAnswer(3)">3 - دائمًا / مزمن</button>
+        </div>
+        <button class="secondary-action" onclick="prevQuestion()" style="margin-top: 20px; width: auto; padding: 10px 30px;">السابق</button>
+    </div>
+
+    <div id="result" style="display: none;">
+        <div class="report-header-final">
+            <div id="resPatientName" style="font-size: 2.2rem; font-weight: 800; color: var(--text-dark); margin: 5px 0;"></div>
+            <div id="resDate" style="color: #94a3b8; margin-bottom: 15px;"></div>
+        </div>
+
+        <div class="score-section">
+            <div id="totalScoreCircle" class="score-circle">0</div>
+            <div id="severityLevel" class="severity-badge">تحميل...</div>
+        </div>
+
+        <div id="result-details" class="details-list"></div>
+
+        <div class="print-actions no-print">
+            <button class="send-report-btn" onclick="sendToDr()">📤 إرسال التقرير للدكتورة (WhatsApp)</button>
+            <div class="action-grid">
+                <button class="secondary-action" onclick="copyToClipboard()">📋 نسخ النص</button>
+                <button class="secondary-action" onclick="window.print()">🖨️ حفظ PDF</button>
+            </div>
+            <button class="secondary-action" style="width: 100%; margin-top: 10px; background: #fee2e2;" onclick="resetQuiz()">🔄 إعادة الاختبار</button>
+        </div>
+    </div>
+</div>
+
+<script>
+const questions = [
+    {t: "أشعر أنني فقدت المعنى الشخصي لوجودي.", c: "المحور الأول: انهيار المعنى والهوية"},
+    {t: "لا أتعرف على نفسي كما كنت من قبل.", c: "المحور الأول: انهيار المعنى والهوية"},
+    {t: "أحسّ أن هويتي ضبابية أو غير واضحة.", c: "المحور الأول: انهيار المعنى والهوية"},
+    {t: "تراودني أفكار مثل 'أنا مفيش مني فايدة'.", c: "المحور الأول: انهيار المعنى والهوية"},
+    {t: "أشعر أني جسد ماشي، بس مش عايش.", c: "المحور الأول: انهيار المعنى والهوية"},
+    {t: "لم أعد أشعر بالارتباط بأي شيء في حياتي.", c: "المحور الثاني: الانفصال العاطفي والروحي"},
+    {t: "حتى مع وجود الناس، أحس بوحدة عميقة جوايا.", c: "المحور الثاني: الانفصال العاطفي والروحي"},
+    {t: "فقدت القدرة على التفاعل بصدق مع مشاعري.", c: "المحور الثاني: الانفصال العاطفي والروحي"},
+    {t: "أشعر أن قلبي بارد أو ميت.", c: "المحور الثاني: الانفصال العاطفي والروحي"},
+    {t: "حتى الدعاء أو الصلاة مش بيوصلوا جواي.", c: "المحور الثاني: الانفصال العاطفي والروحي"},
+    {t: "داخلي صوت مستمر يلومني أو يقلل مني.", c: "المحور الثالث: القيمة الذاتية والتقدير"},
+    {t: "أشعر أنني عبء على الناس.", c: "المحور الثالث: القيمة الذاتية والتقدير"},
+    {t: "أعتقد أني لا أستحق الحب أو التقدير.", c: "المحور الثالث: القيمة الذاتية والتقدير"},
+    {t: "أحتقر نفسي أحيانًا بدون سبب واضح.", c: "المحور الثالث: القيمة الذاتية والتقدير"},
+    {t: "أشعر أني لو اختفيت، الدنيا مش هتفرق.", c: "المحور الثالث: القيمة الذاتية والتقدير"},
+    {t: "الوقت بيمرّ وأنا حاسس/ة أني مش موجود.", c: "المحور الرابع: الانفصال عن الزمن والحياة"},
+    {t: "الأيام شبه بعض، وأنا مش قادر أحدد أنا فين.", c: "المحور الرابع: الانفصال عن الزمن والحياة"},
+    {t: "لا أتحمّس لأي شيء، حتى اللي كنت بحبه.", c: "المحور الرابع: الانفصال عن الزمن والحياة"},
+    {t: "ماعدتش بفتكر آخر مرة كنت حقيقي مبسوط.", c: "المحور الرابع: الانفصال عن الزمن والحياة"},
+    {t: "أحس أني عايش في حلم باهت مش حقيقي.", c: "المحور الرابع: الانفصال عن الزمن والحياة"},
+    {t: "جسمي بيصرخ تعبان، رغم إن التحاليل سليمة.", c: "المحور الخامس: التعب النفسي/الجسدي العميق"},
+    {t: "أحسّ إن مخّي تقيل ومش قادر أفكر.", c: "المحور الخامس: التعب النفسي/الجسدي العميق"},
+    {t: "أنام كتير جدًا، أو مش قادر أنام خالص.", c: "المحور الخامس: التعب النفسي/الجسدي العميق"},
+    {t: "عندي مقاومة داخلية لأي شيء حتى لو بسيط.", c: "المحور الخامس: التعب النفسي/الجسدي العميق"},
+    {t: "التعب عندي نفسي قبل ما يكون جسدي.", c: "المحور الخامس: التعب النفسي/الجسدي العميق"},
+    {t: "أتمنّى أختفي من الوجود ولو ليوم واحد.", c: "المحور السادس: أفكار الانسحاب/الانطفاء"},
+    {t: "بتجيلي أفكار إن موتي هيريّح الكل.", c: "المحور السادس: أفكار الانسحاب/الانطفاء"},
+    {t: "بفكر أحيانًا أسيب كل حاجة وامشي من غير ما أقول لحد.", c: "المحور السادس: أفكار الانسحاب/الانطفاء"},
+    {t: "بحس إني بموت بالبطئ.", c: "المحور السادس: أفكار الانسحاب/الانطفاء"},
+    {t: "مش شايف سبب يخليني أكمل.", c: "المحور السادس: أفكار الانسحاب/الانطفاء"}
+];
+
+let currentIndex = 0, userAnswers = [], patientName = "";
+
+function startQuiz() {
+    patientName = document.getElementById('patientNameInput').value;
+    if(!patientName.trim()) return alert("يرجى إدخال اسم الحالة");
+    document.getElementById('start-screen').style.display = 'none';
+    document.getElementById('quiz-ui').style.display = 'block';
+    renderQuestion();
+}
+
+function renderQuestion() {
+    const q = questions[currentIndex];
+    document.getElementById('categoryLabel').innerText = q.c;
+    document.getElementById('qText').innerText = q.t;
+    document.getElementById('progressFill').style.width = ((currentIndex + 1) / questions.length * 100) + "%";
+    document.getElementById('progressText').innerText = `بند ${currentIndex + 1} من 30`;
+}
+
+function handleAnswer(val) {
+    userAnswers[currentIndex] = val;
+    if(currentIndex < questions.length - 1) { currentIndex++; renderQuestion(); } 
+    else { showResults(); }
+}
+
+function prevQuestion() { if(currentIndex > 0) { currentIndex--; renderQuestion(); } }
+
+function showResults() {
+    document.getElementById('quiz-ui').style.display = 'none';
+    document.getElementById('result').style.display = 'block';
+    document.getElementById('resPatientName').innerText = patientName;
+    document.getElementById('resDate').innerText = "تاريخ التقييم: " + new Date().toLocaleDateString('ar-EG');
+    
+    const score = userAnswers.reduce((a, b) => a + b, 0);
+    document.getElementById('totalScoreCircle').innerText = score;
+
+    let sev = "", col = "";
+    if(score <= 20) { sev = "حزن عابر أو ضغوط عامة - محتاج متابعة"; col = "#22c55e"; }
+    else if(score <= 40) { sev = "مؤشرات اكتئاب نفسي داخلي في بدايته"; col = "#eab308"; }
+    else if(score <= 60) { sev = "اكتئاب نفسي متوسط (خلل في الهوية والطاقة)"; col = "#f97316"; }
+    else if(score <= 75) { sev = "اكتئاب شديد يمسّ نواة الذات - تدخل إكلينيكي مكثّف"; col = "#ef4444"; }
+    else { sev = "انطفاء داخلي وانسلاخ عن الذات - ضرورة تدخل فوري"; col = "#7f1d1d"; }
+
+    document.getElementById('severityLevel').innerText = sev;
+    document.getElementById('severityLevel').style.color = col;
+    document.getElementById('totalScoreCircle').style.background = col;
+
+    let detailsHtml = "<strong>التفاصيل الإكلينيكية للبنود:</strong><br>";
+    questions.forEach((q, i) => {
+        const labels = ["لا أبدًا", "أحيانًا", "كثيرًا", "دائمًا"];
+        detailsHtml += `<div style="font-size:0.85rem; border-bottom:1px solid #eee; padding:8px 0;">${i+1}. ${q.t} ➔ <b>${labels[userAnswers[i]]}</b></div>`;
+    });
+    document.getElementById('result-details').innerHTML = detailsHtml;
+}
+
+function getFullReport() {
+    const score = userAnswers.reduce((a, b) => a + b, 0);
+    const sev = document.getElementById('severityLevel').innerText;
+    let r = `📄 *تقرير مقياس الاكتئاب الإكلينيكي*\n*إعداد:* د. شريهان حشاد\n*الحالة:* ${patientName}\n*الدرجة:* ${score}/90\n*التصنيف:* ${sev}\n\n`;
+    questions.forEach((q, i) => {
+        const labels = ["لا أبدًا", "أحيانًا", "كثيرًا", "دائمًا"];
+        r += `${i+1}. ${q.t} [${labels[userAnswers[i]]}]\n`;
+    });
+    return r;
+}
+
+function sendToDr() { window.open(`https://wa.me/?text=${encodeURIComponent(getFullReport())}`, '_blank'); }
+function copyToClipboard() { navigator.clipboard.writeText(getFullReport()).then(() => alert("تم النسخ!")); }
+function resetQuiz() { currentIndex = 0; userAnswers = []; document.getElementById('patientNameInput').value = ""; document.getElementById('result').style.display = 'none'; document.getElementById('start-screen').style.display = 'block'; }
+function debugToResult() { patientName = "تجربة إكلينيكية"; userAnswers = Array(30).fill(2); showResults(); }
+</script>
+</body>
+</html>
